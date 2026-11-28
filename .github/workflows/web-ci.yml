@@ -37,21 +37,3 @@ jobs:
           env["UPS_POD_ADRES_API"] = "https://onlinetools.ups.com"
           raise SystemExit(subprocess.call(["python", "-m", "pytest", "-q", "tests_web", "--tb=short"], env=env))
           PY
-  deploy:
-    needs: quality
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: Request Synology redeploy after successful live E2E
-        env:
-          CF_ID: ${{ secrets.DEPLOY_CF_CLIENT_ID }}
-          CF_SECRET: ${{ secrets.DEPLOY_CF_CLIENT_SECRET }}
-          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
-        run: |
-          curl --fail-with-body --silent --show-error --max-time 30 \
-            "https://deploy.xlap.pl/deploy/${GITHUB_REPOSITORY}" \
-            -H "CF-Access-Client-Id: $CF_ID" \
-            -H "CF-Access-Client-Secret: $CF_SECRET" \
-            -H "X-Deploy-Token: $DEPLOY_TOKEN" \
-            -H "Content-Type: application/json" -d "{\"sha\":\"${GITHUB_SHA}\"}"
